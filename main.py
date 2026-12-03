@@ -1,64 +1,53 @@
 
 from database import create_table
-from rooms import add_room, view_rooms
-from search import search_room, filter_available_rooms
+from rooms import add_room, view_rooms, update_room, delete_room, view_room_details
+from search import search_room, filter_available_rooms, filter_by_room_type
 from reports import generate_report
 
-def generate_report():
+# Create database table
+create_table()
 
-    conn = connect_db()
-    cursor = conn.cursor()
+# Main menu
+while True:
 
-    # Get total rooms
-    cursor.execute("SELECT COUNT(*) FROM rooms")
-    total_rooms = cursor.fetchone()[0]
+    print("\n================================")
+    print("       WELCOME TO CAMPUS360")
+    print("================================")
 
-    # Get total seats
-    cursor.execute("SELECT SUM(total_seats) FROM rooms")
-    total_seats = cursor.fetchone()[0] or 0
+    print("1. View All Rooms")
+    print("2. Add New Room")
+    print("3. Search Room")
+    print("4. Find Available Rooms")
+    print("5. Generate Campus Report")
+    print("6. Update Room")
+    print("7. Delete Room")
+    print("8. Filter Rooms by Type")
+    print("9. View Room Details by ID")
+    print("10. Exit")
+    
+    
+    choice = input("\nEnter your choice: ")
 
-    # Get occupied seats
-    cursor.execute("SELECT SUM(occupied_seats) FROM rooms")
-    occupied_seats = cursor.fetchone()[0] or 0
-
-    # Get classroom count
-    cursor.execute("""
-        SELECT COUNT(*) FROM rooms
-        WHERE room_type = 'Classroom'
-    """)
-    classrooms = cursor.fetchone()[0]
-
-    # Get lab count
-    cursor.execute("""
-        SELECT COUNT(*) FROM rooms
-        WHERE room_type = 'Lab'
-    """)
-    labs = cursor.fetchone()[0]
-
-    conn.close()
-
-    available_seats = total_seats - occupied_seats
-
-    if total_seats > 0:
-        occupancy = (occupied_seats / total_seats) * 100
+    if choice == "1":
+        view_rooms()
+    elif choice == "2":
+        add_room()
+    elif choice == "3":
+        search_room()
+    elif choice == "4":
+        filter_available_rooms()
+    elif choice == "5":
+        generate_report()
+    elif choice == "6":
+        update_room()
+    elif choice == "7":
+        delete_room()
+    elif choice == "8":
+        filter_by_room_type()
+    elif choice == "9":
+        view_room_details()
+    elif choice == "10":
+        print("Thank you for using CAMPUS360!")
+        break
     else:
-        occupancy = 0
-
-    # Display report
-    print("\n========== CAMPUS360 REPORT ==========")
-
-    print("Total Rooms:", total_rooms)
-    print("Total Classrooms:", classrooms)
-    print("Total Labs:", labs)
-
-    print("--------------------------------------")
-
-    print("Total Seats:", total_seats)
-    print("Occupied Seats:", occupied_seats)
-    print("Available Seats:", available_seats)
-
-    print("--------------------------------------")
-
-    print("Occupancy Percentage:", round(occupancy, 2), "%")
-
-    print("======================================")
+        print("Invalid choice! Try again.")
